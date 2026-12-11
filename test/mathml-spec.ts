@@ -60,6 +60,15 @@ describe("A MathML builder", function() {
         expect(getMathML("\\textstyle\\sum_a^b")).toMatchSnapshot();
     });
 
+    it('should wrap multi-node operator scripts in <mrow>', () => {
+        // A named operator like \min builds an <mi> and an <mo>, which must
+        // not become separate children of fixed-arity elements like <msub>.
+        expect(getMathML("x_{\\min}")).toContain(
+            "<msub><mi>x</mi><mrow><mi>min</mi><mo>\u2061</mo></mrow></msub>");
+        expect(getMathML("\\frac{\\min}{2}")).toContain(
+            "<mfrac><mrow><mi>min</mi><mo>\u2061</mo></mrow><mn>2</mn></mfrac>");
+    });
+
     it("should output \\limsup_{x \\rightarrow \\infty} correctly in " +
             "\\textstyle", () => {
         const mathml = getMathML("\\limsup_{x \\rightarrow \\infty}");

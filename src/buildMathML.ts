@@ -10,6 +10,7 @@ import ParseError from "./ParseError";
 import symbols, {ligatures} from "./symbols";
 import {_mathmlGroupBuilders as groupBuilders} from "./defineFunction";
 import {MathNode, TextNode} from "./mathMLTree";
+import {DocumentFragment} from "./tree";
 
 import type Options from "./Options";
 import type {DomSpan, HtmlDomNode} from "./domTree";
@@ -47,7 +48,14 @@ export const makeText = function(
  */
 export const makeRow = function(body: MathDomNode[]): MathDomNode {
     if (body.length === 1) {
-        return body[0];
+        const node = body[0];
+        // A single group can still expand into several MathML nodes, e.g. a
+        // named operator like \min builds an <mi> and an <mo>. Wrap those in
+        // an <mrow> so fixed-arity parents (msub, mfrac, ...) get one child.
+        if (node instanceof DocumentFragment && node.children.length !== 1) {
+            return new MathNode("mrow", [...node.children]);
+        }
+        return node;
     } else {
         return new MathNode("mrow", body);
     }
