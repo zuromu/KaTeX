@@ -209,8 +209,12 @@ export default class MacroExpander implements MacroContextInterface {
             }
         } while (depth !== 0 || isDelimited);
         // If the argument found ... has the form ‘{<nested tokens>}’,
-        // ... the outermost braces enclosing the argument are removed
-        if (start.text === "{" && tokens[tokens.length - 1].text === "}") {
+        // ... the outermost braces enclosing the argument are removed.
+        // This only applies to undelimited arguments: for a delimited
+        // argument, a leading ‘{...}’ group need not enclose the whole
+        // argument, e.g. the optional argument in \sqrt[{5} \times {6}].
+        if (!isDelimited &&
+                start.text === "{" && tokens[tokens.length - 1].text === "}") {
             tokens.pop();
             tokens.shift();
         }

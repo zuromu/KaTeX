@@ -1490,6 +1490,13 @@ describe("A sqrt parser", function() {
         expect`\sqrt[2]\foo`.toParseLike("\\sqrt[2]{123}",
             new Settings({macros: {"\\foo": "123"}}));
     });
+
+    it("should keep braces around groups in the optional argument", function() {
+        // The optional argument is delimited by ], so a leading {...} group
+        // does not enclose the whole argument and its braces must be kept.
+        expect`\sqrt[{5} \times {6}]{8}`.toParse();
+        expect`\sqrt[{5} \times {6}]{8}`.toBuild();
+    });
 });
 
 describe("A TeX-compliant parser", function() {
