@@ -2625,6 +2625,15 @@ describe("An accent builder", function() {
         expect(getAccentOffset(r`\hat{\mathrm{I}}`))
             .toEqual(getAccentOffset(r`\mathrm{\hat{I}}`));
     });
+
+    it("should scale the R in \\textregistered with size modifiers", function() {
+        for (const expr of [r`\Huge\textregistered`, r`\tiny\textregistered`]) {
+            const markup = katex.renderToString(expr);
+            // The circle is drawn at the current size, so the R inside it must
+            // not reset to the base size (size3) via \scriptsize.
+            expect(markup).not.toMatch(/size3/);
+        }
+    });
 });
 
 describe("A stretchy and shifty accent builder", function() {
