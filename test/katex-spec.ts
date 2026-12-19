@@ -4559,6 +4559,13 @@ describe("The maxExpand setting", () => {
         expect`\gdef\foo{1}\foo`.not.toParse(new Settings({maxExpand: 0}));
     });
 
+    it("should not count ~ as an expansion", () => {
+        expect`~`.toParse(new Settings({maxExpand: 0}));
+        expect`a~b`.toParse(new Settings({maxExpand: 0}));
+        expect`a~b`.toBuildLike`a\nobreakspace b`;
+        expect`\text{a~b}`.toBuildLike`\text{a\nobreakspace b}`;
+    });
+
     it("should prevent infinite loops", () => {
         expect`\gdef\foo{\foo}\foo`.not.toParse(
             new Settings({maxExpand: 10}));
